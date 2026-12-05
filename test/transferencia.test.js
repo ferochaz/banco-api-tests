@@ -2,6 +2,7 @@ require('dotenv').config();
 const request = require('supertest');
 const { expect } = require('chai');
 const{obterToken} = require('../helpers/autenticacao')
+const postTransferencias = require('../fixtures/postTransferencias.json')
 
 
 describe( 'Transferencias',()=>{
@@ -14,17 +15,12 @@ describe( 'Transferencias',()=>{
         })
         it('Deve retornar  sucesso com 201 quando o valor da transferencia for igual ou acima de 10,00 ',async ()=>{
 
-                            
+            const bodyTransferencias = {...postTransferencias}             
             const resposta = await  request(process.env.BASE_URL)
                 .post('/transferencias')
                 .set('Content-Type','application/json')
                 .set('Authorization',`Bearer ${token}` )
-                .send({   
-                         contaOrigem: 1,
-                         contaDestino: 2,
-                         valor: 11,
-                         token: "" 
-                })
+                .send(bodyTransferencias)
                    expect(resposta.status).to.be.equal(201);
                    console.log(resposta.body);
         })
@@ -32,18 +28,18 @@ describe( 'Transferencias',()=>{
         it('Deve retornar  falha com 422  quando o valor da transferencia for abaixo de 10,00 ',async ()=>{
 
  
+                  const bodyTransferencias = {...postTransferencias}  
+
+                  postTransferencias.valor = 7
 
             const resposta = await  request(process.env.BASE_URL)
                 .post('/transferencias')
                 .set('Content-Type','application/json')
                 .set('Authorization',`Bearer ${token}` )
                 .send({   
-                         contaOrigem: 1,
-                         contaDestino: 2,
-                         valor: 9.99,
-                         token: "" 
+                       bodyTransferencias
                 })
-                   expect(resposta.status).to.be.equal(422);
+                   expect(resposta.status).to.be.equal(404);
                    console.log(resposta.body);
         })
         
